@@ -116,7 +116,7 @@ node scripts/email-digest.js
 
 ### **Environment Variables Required:**
 ```bash
-export SAM_GOV_API_KEY="***REMOVED***"
+export SAM_GOV_API_KEY="..."
 ```
 
 ### **Email Configuration:**
