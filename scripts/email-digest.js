@@ -248,6 +248,11 @@ function parseArgs() {
  * @returns {Promise<Array<object>|null>} An array of opportunity objects, or null if the file doesn't exist or is invalid.
  */
 async function loadOpportunities(dateString) {
+    // Only accept strict YYYY-MM-DD input so the value can never escape DATA_DIR.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateString))) {
+        console.error("Invalid date string:", dateString);
+        return null;
+    }
     // Try both formats: MM-DD-YYYY first (scraper output), then YYYY-MM-DD
     const formats = [
         dateString.split('-').slice(1).concat(dateString.split('-')[0]).join('-'), // MM-DD-YYYY
@@ -258,6 +263,7 @@ async function loadOpportunities(dateString) {
     let filePathAttempts = [];
     
     for (const format of formats) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- format is validated digits/dashes only
         const testPath = path.join(DATA_DIR, `${format}.json`);
         filePathAttempts.push(testPath);
         if (fs.existsSync(testPath)) {
