@@ -5,13 +5,19 @@
  * @version 1.0.0
  */
 
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const { promisify } = require('util');
 const path = require('path');
 const fs = require('fs').promises;
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
-const SHEET_ID = "***REMOVED***";
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+
+const SHEET_ID = process.env.SHEET_ID;
+if (!SHEET_ID) {
+    console.error('Set SHEET_ID in .env (see .env.example)');
+    process.exit(1);
+}
 const ACCOUNT = "jimkliew@gmail.com";
 const DATA_DIR = path.join(__dirname, '../data/scores');
 const BATCH_SIZE = 100; // Upload 100 rows at a time
@@ -83,10 +89,11 @@ async function loadAllOpportunities() {
  */
 async function appendBatch(rows, batchNum, totalBatches) {
     const valuesJson = JSON.stringify(rows);
-    const cmd = `echo '${valuesJson}' | gog sheets append "${SHEET_ID}" "Sheet1!A:J" --values-json - --insert INSERT_ROWS --account ${ACCOUNT}`;
+    // execFile, not exec: opportunity titles come from SAM.gov and must never reach a shell
+    const args = ['sheets', 'append', SHEET_ID, 'Sheet1!A:J', '--values-json', valuesJson, '--insert', 'INSERT_ROWS', '--account', ACCOUNT];
     
     try {
-        await execAsync(cmd);
+        await execFileAsync('gog', args, { maxBuffer: 1024 * 500 });
         console.log(`✅ Batch ${batchNum}/${totalBatches} uploaded (${rows.length} rows)`);
     } catch (error) {
         console.error(`❌ Batch ${batchNum} failed:`, error.message);
