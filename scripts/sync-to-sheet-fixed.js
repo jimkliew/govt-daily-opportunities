@@ -11,7 +11,13 @@ const path = require('path');
 const fs = require('fs').promises;
 const execAsync = promisify(exec);
 
-const SHEET_ID = "1J9fam5XwLF7Kkyha3uWqzdQTq9nu5BBVYvCMPRlLjDM";
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+
+const SHEET_ID = process.env.SHEET_ID;
+if (!SHEET_ID) {
+    console.error('Set SHEET_ID in .env (see .env.example)');
+    process.exit(1);
+}
 const ACCOUNT = "jimkliew@gmail.com";
 const DATA_DIR = path.join(__dirname, '../data/scores');
 const BATCH_SIZE = 50; // Smaller batches

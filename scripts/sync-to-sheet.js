@@ -5,13 +5,19 @@
  * @version 1.0.0
  */
 
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const { promisify } = require('util');
 const path = require('path');
 const fs = require('fs').promises;
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
-const SHEET_ID = "1J9fam5XwLF7Kkyha3uWqzdQTq9nu5BBVYvCMPRlLjDM";
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+
+const SHEET_ID = process.env.SHEET_ID;
+if (!SHEET_ID) {
+    console.error('Set SHEET_ID in .env (see .env.example)');
+    process.exit(1);
+}
 const ACCOUNT = "jimkliew@gmail.com";
 const DATA_DIR = path.join(__dirname, '../data/scores');
 
@@ -89,13 +95,11 @@ async function appendToSheet(rows) {
     }
     
     const valuesJson = JSON.stringify(rows);
-    const tempFile = '/tmp/sheet-data.json';
-    await fs.writeFile(tempFile, valuesJson);
-    
-    const cmd = `gog sheets append "${SHEET_ID}" "Sheet1!A:J" --values-json '${valuesJson}' --insert INSERT_ROWS --account ${ACCOUNT}`;
+    // execFile, not exec: opportunity titles come from SAM.gov and must never reach a shell
+    const args = ['sheets', 'append', SHEET_ID, 'Sheet1!A:J', '--values-json', valuesJson, '--insert', 'INSERT_ROWS', '--account', ACCOUNT];
     
     try {
-        const { stdout, stderr } = await execAsync(cmd);
+        const { stdout, stderr } = await execFileAsync('gog', args, { maxBuffer: 1024 * 500 });
         console.log(`✅ Appended ${rows.length} rows to sheet`);
         if (stdout) console.log(stdout);
         if (stderr) console.error(stderr);

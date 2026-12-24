@@ -21,8 +21,13 @@ const DEFAULT_RECIPIENTS = process.env.EMAIL_RECIPIENTS
     : ["jim@sokat.com", "susan@sokat.com"];
 const DEFAULT_ACCOUNT = process.env.EMAIL_ACCOUNT || "jimkliew@gmail.com";
 const DATA_DIR = path.join(__dirname, '../data/scores'); // Path to the scores directory
-const DRIVE_LINK = process.env.DRIVE_LINK || "https://drive.google.com/drive/folders/1v2vujLPX7PBkkc99pOzEpyHBaSY6empu";
-const SHEET_ID = "1J9fam5XwLF7Kkyha3uWqzdQTq9nu5BBVYvCMPRlLjDM"; // Dashboard sheet ID
+const SHEET_ID = process.env.SHEET_ID; // Dashboard sheet ID
+const DRIVE_FOLDER_ID = process.env.DRIVE_FOLDER_ID; // DailyFedBizOps folder
+if (!SHEET_ID || !DRIVE_FOLDER_ID) {
+    console.error('Set SHEET_ID and DRIVE_FOLDER_ID in .env (see .env.example)');
+    process.exit(1);
+}
+const DRIVE_LINK = process.env.DRIVE_LINK || `https://drive.google.com/drive/folders/${DRIVE_FOLDER_ID}`;
 
 
 // --- Helper Functions ---
@@ -120,7 +125,6 @@ async function sendEmail(subject, body, recipients) {
  * @returns {Promise<string>} The result of the upload.
  */
 async function saveToGoogleDrive(subject, body, dateString) {
-    const DRIVE_FOLDER_ID = '1v2vujLPX7PBkkc99pOzEpyHBaSY6empu'; // DailyFedBizOps folder
     
     // Format: SoKat-Sales-Intelligence-2026-02-15.txt
     const filename = `SoKat-Sales-Intelligence-${dateString}.txt`;
